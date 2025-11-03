@@ -61,7 +61,7 @@ class ShrinkableTextWidget(WidgetBase):
         text = self.text
         if len(text) > width:
             half = int(width * 0.5)
-            text = text[: half - 2].strip() + "..." + text[-half + 1 :].strip()
+            text = text[: 2 - half].strip() + "..." + text[1 + -half :].strip()
 
         return text.ljust(width)
 
