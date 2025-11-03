@@ -49,21 +49,38 @@ class ShrinkableTextWidget(WidgetBase):
     """
 
     def __init__(self, text, ratio=0.25):
-        assert len(text) > 5, "Text too short"
+        """Initialize the widget with text and ratio"""
         self.text = text
         self.ratio = ratio
 
     def __call__(self, progress, data):
-        # set widget width to a fraction of terminal width
-        width = int(progress.term_width * self.ratio)
-
-        # truncate text if necessary
-        text = self.text
-        if len(text) > width:
-            half = int(width * 0.5)
-            text = text[: half - 2].strip() + "..." + text[-half + 1 :].strip()
-
-        return text.ljust(width)
+        """Return the formatted text based on available width"""
+        # Get terminal width from progress bar
+        terminal_width = getattr(progress, 'term_width', 80)
+        
+        # Calculate available width for text
+        available_width = int(terminal_width * self.ratio)
+        
+        # If text fits, return as-is
+        if len(self.text) <= available_width:
+            return self.text
+        
+        # If available width is too small for meaningful truncation
+        if available_width < 4:
+            return ""
+        
+        # Truncate from middle with ellipsis
+        ellipsis = "..."
+        remaining_chars = available_width - len(ellipsis)
+        
+        if remaining_chars <= 0:
+            return ellipsis[:available_width]
+        
+        # Split remaining characters between start and end
+        start_chars = remaining_chars // 2
+        end_chars = remaining_chars - start_chars
+        
+        return self.text[:start_chars] + ellipsis + self.text[-end_chars:]
 
 
 def progress_bar(iterator, *args, text=None, **kwargs):
